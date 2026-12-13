@@ -99,3 +99,64 @@ def test_openai_compatible_model_accepts_full_endpoint(monkeypatch):
     model = OpenAICompatibleModel("Test", "m", "https://provider.example/v1/chat/completions", "secret")
     assert model.answer("p", TestCase("1", "G", "E", "p", "ok")) == "ok"
     assert urls == ["https://provider.example/v1/chat/completions"]
+
+
+
+def make_upload(payload, name="cases.json"):
+    encoded = payload if isinstance(payload, bytes) else json.dumps(payload).encode("utf-8")
+    return type("Upload", (), {"name": name, "getvalue": lambda self: encoded})()
+
+
+def test_dataset_rejects_empty_dataset():
+    with pytest.raises(ValueError, match="at least one"):
+        load_dataset(make_upload([]))
+
+
+def test_dataset_rejects_duplicate_ids():
+    rows = [
+        {"id": "same", "prompt": "first", "expected_answer": "a"},
+        {"id": "same", "prompt": "second", "expected_answer": "b"},
+    ]
+    with pytest.raises(ValueError, match="Duplicate case id"):
+        load_dataset(make_upload(rows))
+
+
+def test_dataset_requires_rubric_keywords():
+    with pytest.raises(ValueError, match="rubric_keywords"):
+        load_dataset(make_upload([{"prompt": "Explain", "expected_answer": "", "evaluation_type": "rubric"}]))
+
+
+def test_dataset_requires_python_symbols():
+    with pytest.raises(ValueError, match="required_symbols"):
+        load_dataset(make_upload([{"prompt": "Write code", "expected_answer": "", "evaluation_type": "python_static"}]))
+
+
+def test_dataset_accepts_pipe_delimited_csv_fields():
+    payload = b"id,prompt,expected_answer,evaluation_type,rubric_keywords\n1,Explain,water cycle,rubric,evaporation|condensation\n"
+    cases = load_dataset(make_upload(payload, "cases.csv"))
+    assert cases[0].rubric_keywords == ["evaporation", "condensation"]
+
+
+def test_dataset_rejects_non_string_keyword_values():
+    rows = [{"prompt": "Explain", "expected_answer": "", "evaluation_type": "rubric", "rubric_keywords": [1, 2]}]
+    with pytest.raises(ValueError, match="non-empty strings"):
+        load_dataset(make_upload(rows))
+
+
+def test_summary_reports_mean_score_separately_from_pass_rate():
+    rows = [
+        {"model": "A", "model_version": "1", "score": 0.5, "passed": False, "latency_ms": 5, "error": ""},
+        {"model": "A", "model_version": "1", "score": 1.0, "passed": True, "latency_ms": 7, "error": ""},
+    ]
+    result = summarize(rows)[0]
+    assert result["Mean score (%)"] == 75.0
+    assert result["Pass rate (%)"] == 50.0
+
+
+def test_run_evaluation_records_evaluation_type_and_model_id():
+    from app.evaluator import DemoModel, run_evaluation
+    case = TestCase("1", "Math", "Easy", "2+2?", "4")
+    result = run_evaluation([case], [DemoModel("Demo-Accurate")], "test", "v1")[0]
+    assert result["evaluation_type"] == "exact_match"
+    assert result["model_id"] == "Demo-Accurate"
+    assert result["passed"] is True
