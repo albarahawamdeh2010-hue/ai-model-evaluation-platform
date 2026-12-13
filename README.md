@@ -126,3 +126,9 @@ The dashboard supports up to three live models through APIs that implement the O
 - Live model access requires a valid provider credential and available account access. The project cannot test a live provider until those are configured.
 
 For the first live test, use one short dataset and one model to keep usage small. Compare multiple models only after the first connection succeeds.
+
+## Public benchmark dataset
+
+A separately documented 12-case starter benchmark is maintained in `data/huggingface_benchmark.json`. Its dataset card is available at `data/huggingface_dataset_card.md`. The JSON file uses the same fields and evaluation types supported by this application, so it can be imported directly into the dashboard.
+
+The benchmark is intended as a transparent portfolio demonstration, not a validated measure of general model capability. See the dataset card for scope and limitations.
