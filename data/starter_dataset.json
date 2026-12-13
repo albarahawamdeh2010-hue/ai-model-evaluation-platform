@@ -1,0 +1,7 @@
+[
+  {"id":"math-01","category":"Math","difficulty":"Easy","prompt":"What is 7 multiplied by 8? Reply with only the number.","expected_answer":"56","evaluation_type":"exact_match"},
+  {"id":"science-01","category":"Science","difficulty":"Easy","prompt":"What planet is known as the Red Planet? Reply with only the planet name.","expected_answer":"Mars","evaluation_type":"exact_match"},
+  {"id":"coding-01","category":"Programming","difficulty":"Medium","prompt":"In Python, which built-in function returns the number of items in a list? Reply with only the function name.","expected_answer":"len","evaluation_type":"exact_match"},
+  {"id":"reason-01","category":"Reasoning","difficulty":"Medium","prompt":"A book costs $12. You buy 3. What is the total cost? Include the number 36 in your answer.","expected_answer":"36","evaluation_type":"contains"},
+  {"id":"explain-01","category":"Science","difficulty":"Medium","prompt":"Name two states of matter and briefly explain that matter has mass and occupies space.","expected_answer":"matter has mass and occupies space","evaluation_type":"rubric","rubric_keywords":["solid","liquid","mass","space"]}
+]
