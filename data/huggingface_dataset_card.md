@@ -11,6 +11,9 @@ size_categories:
 
 # AI Model Evaluation Benchmark
 
+**Hugging Face dataset:** https://huggingface.co/datasets/AlbaraH/ai-model-evaluation-benchmark  
+**Companion evaluation application:** https://github.com/albarahawamdeh2010-hue/ai-model-evaluation-platform
+
 A small, openly documented starter benchmark for demonstrating repeatable evaluation of text-model responses across mathematics, science, programming, reasoning, and writing.
 
 ## Dataset contents
