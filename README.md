@@ -88,7 +88,7 @@ python -m compileall -q app
 python -m pytest -q
 ```
 
-GitHub Actions runs the compile check and test suite on Python 3.10, 3.11, and 3.12 for pushes to `main` and pull requests.
+A GitHub Actions workflow is configured to run the compile check and test suite on Python 3.10, 3.11, and 3.12 for pushes to `main` and pull requests.
 
 ## Project structure
 
