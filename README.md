@@ -1,6 +1,16 @@
 # AI Model Evaluation & Benchmarking Platform
 
+[![Tests](https://github.com/albarahawamdeh2010-hue/ai-model-evaluation-platform/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/albarahawamdeh2010-hue/ai-model-evaluation-platform/actions/workflows/tests.yml)
+[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-dataset-yellow)](https://huggingface.co/datasets/AlbaraH/ai-model-evaluation-benchmark)
+[![License: CC BY 4.0](https://img.shields.io/badge/Benchmark%20data-CC%20BY%204.0-lightgrey)](data/huggingface_dataset_card.md)
+
 A local portfolio project for running repeatable benchmark datasets against multiple models and comparing response quality, latency, and reliability.
+
+## Project overview
+
+This repository contains a Streamlit dashboard, a reusable Python evaluation module, a starter dataset, and automated tests. The dashboard runs locally without a provider API key by using deterministic demo models.
+
+**Quick links:** [Hugging Face dataset](https://huggingface.co/datasets/AlbaraH/ai-model-evaluation-benchmark) · [GitHub Actions](https://github.com/albarahawamdeh2010-hue/ai-model-evaluation-platform/actions) · [Dataset card source](data/huggingface_dataset_card.md)
 
 ## Features
 
@@ -90,6 +100,24 @@ python -m pytest -q
 
 A GitHub Actions workflow is configured to run the compile check and test suite on Python 3.10, 3.11, and 3.12 for pushes to `main` and pull requests.
 
+## Architecture
+
+1. **Data ingestion:** the loader parses JSON or CSV and validates required fields, supported evaluation methods, and unique case IDs.
+2. **Model adapters:** deterministic demo adapters support offline testing; an optional OpenAI-compatible adapter sends prompts to a configured provider.
+3. **Scoring:** exact-match, contains, keyword-rubric, and static Python AST checks return pass/fail, partial score, and an explanatory note.
+4. **Persistence and analytics:** results are stored locally in data/runs.json, then summarized by model/version and displayed in the dashboard.
+5. **Exports:** filtered records can be downloaded as CSV or as a JSON report with filters, summaries, and raw results.
+
+## Security notes
+
+- Keep provider credentials in a local .env file or the dashboard password input. Never commit real credentials.
+- Treat uploaded datasets and model responses as untrusted text.
+- The app does not execute submitted Python code.
+- Local run history can contain prompts and model responses. Review it before sharing or committing run data.
+- Public hosting is not configured. Add authentication, managed secrets, and access controls before exposing a live instance.
+
+See [SECURITY.md](SECURITY.md) for security guidance.
+
 ## Project structure
 
 ```text
@@ -99,14 +127,21 @@ ai-model-evaluation-platform/
 │   └── evaluator.py
 ├── data/
 │   ├── starter_dataset.json
-│   └── runs.json
+│   ├── huggingface_benchmark.json
+│   ├── huggingface_dataset_card.md
+│   └── runs.json (local run history)
 ├── tests/
 │   └── test_evaluator.py
 ├── .env.example
+├── SECURITY.md
 ├── .gitignore
 ├── README.md
 └── requirements.txt
 ```
+
+## Deployment status
+
+This is currently a **local-first application**. It is not deployed as a public hosted service. For a review, follow the local setup above and use demo models to avoid external API charges. Do not publish a credential-bearing instance without authentication and proper secret management.
 
 ## Known limitations / next improvements
 
