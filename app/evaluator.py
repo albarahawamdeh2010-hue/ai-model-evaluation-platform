@@ -145,6 +145,7 @@ class DemoModel:
     version = "demo-1.0"
     def __init__(self, name: str):
         self.name = name
+        self.model_id = name
 
     def answer(self, prompt: str, case: TestCase) -> str:
         if self.name == "Demo-Accurate":
