@@ -158,7 +158,8 @@ class DemoModel:
 class OpenAICompatibleModel:
     """Connect to an OpenAI-compatible chat-completions endpoint."""
     def __init__(self, name: str, model: str, base_url: str, api_key: str):
-        self.name, self.model, self.version = name, model, model\n        self.model_id = model
+        self.name, self.model, self.version = name, model, model
+        self.model_id = model
         self.base_url, self.api_key = base_url.rstrip("/"), api_key
 
     def answer(self, prompt: str, case: TestCase) -> str:
@@ -221,7 +222,8 @@ def run_evaluation(cases: list[TestCase], models: list[Any], dataset_name: str, 
                 "run_id": run_id, "timestamp": run_timestamp, "dataset": dataset_name,
                 "dataset_version": version, "model": model.name,
                 "model_version": getattr(model, "version", "unspecified"),
-                "case_id": case.id, "category": case.category, "difficulty": case.difficulty,\n                "evaluation_type": case.evaluation_type, "model_id": getattr(model, "model_id", model.name),
+                "case_id": case.id, "category": case.category, "difficulty": case.difficulty,
+                "evaluation_type": case.evaluation_type, "model_id": getattr(model, "model_id", model.name),
                 "prompt": case.prompt, "expected_answer": case.expected_answer,
                 "answer": answer, "passed": passed, "score": score,
                 "latency_ms": round(latency_ms, 4), "error": error, "evaluation_note": note,
