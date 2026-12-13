@@ -1,90 +1,89 @@
 # AI Model Evaluation & Benchmarking Platform
 
-A beginner-friendly portfolio project that runs the same benchmark questions against multiple AI models, evaluates responses, and summarizes accuracy, latency, and request failures.
+A local portfolio project for running repeatable benchmark datasets against multiple models and comparing response quality, latency, and reliability.
 
 ## Features
 
-- **Model comparison:** run identical prompts against multiple demo models or an OpenAI-compatible chat-completions endpoint.
-- **Automated evaluation:** exact-match, contains, and keyword-rubric scoring.
-- **Scoring and ranking:** accuracy score, average latency, failure rate, and leaderboard.
-- **Analytics dashboard:** charts by model and category, plus dataset-version comparisons.
-- **Dataset management:** import JSON or CSV test sets; organize by category and difficulty.
-- **Export:** download individual evaluation results as CSV.
+- Compare deterministic demo models and an OpenAI-compatible chat-completions endpoint.
+- Evaluate answers with exact-match, contains, and keyword-rubric scoring.
+- Perform **Python static validation**: parse source syntax and check required function, class, or variable names without executing submitted code.
+- Track dataset versions, model IDs/versions, individual benchmark run IDs, and response-level results.
+- Explore model leaderboards, category performance, latency, failure rate, and dataset-version comparisons.
+- Filter results by dataset, dataset version, and individual benchmark run; export filtered results to CSV.
+- Import JSON and CSV datasets.
 
-## Important note about the demo
+## Safety and interpretation
 
-The built-in demo models are predictable simulators, not real AI models. They let you test the platform without an API key. Their scores demonstrate that the evaluation pipeline works; they are **not** evidence that one real AI model is better than another. For genuine comparisons, connect a real model endpoint.
+The Python validation feature uses Python's AST parser and never executes model-generated code. It checks syntax and the presence of requested symbols; it does **not** prove that code is functionally correct. A future isolated test runner would need a properly sandboxed execution environment before running untrusted code.
+
+Built-in demo models are deterministic placeholders, not real AI systems. Their results only demonstrate that the evaluation pipeline works. Real model comparisons require provider API access. API calls may incur charges; check provider pricing and usage limits before enabling them.
 
 ## Run locally
 
-You need Python 3.10 or newer.
+Requires Python 3.10 or newer.
 
-### 1. Download the project
-
-Clone the repository or download it as a ZIP from GitHub, then open a terminal in the project folder.
-
-### 2. Create a virtual environment (recommended)
-
-Windows PowerShell:
+### Windows PowerShell
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+streamlit run app/dashboard.py
 ```
 
-macOS/Linux:
+If PowerShell blocks environment activation, run the environment's Python directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app/dashboard.py
+```
+
+### macOS/Linux
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
 python -m pip install -r requirements.txt
-```
-
-### 4. Start the dashboard
-
-```bash
 streamlit run app/dashboard.py
 ```
 
-The dashboard opens in your browser. Select **Use built-in demo models** and click **Run evaluation**.
-
 ## Connect a real model (optional)
 
-1. Copy `.env.example` to `.env`.
-2. Add your provider's API key, model ID, and OpenAI-compatible base URL.
-3. In the dashboard, enter the same values and select **Include API model**.
-4. Run the benchmark.
+The sidebar accepts a model ID, API base URL, and API key for an OpenAI-compatible `/chat/completions` endpoint. You can also set `MODEL_ID`, `MODEL_BASE_URL`, and `MODEL_API_KEY` in a local `.env` file copied from `.env.example`.
 
-Never commit `.env`, paste API keys into source code, or upload keys to GitHub. API calls may incur charges. Check the provider's pricing and usage limits first. The dashboard's password field is intended for local use; avoid deploying this app publicly with personal credentials.
+Never commit `.env`, paste API keys into source code, or upload keys to GitHub. The app is intended for local use; do not deploy it publicly with personal credentials without adding authentication and secret management.
 
 ## Dataset format
 
-JSON example:
+JSON is a list of objects. `prompt` and `expected_answer` are required. Supported optional fields: `id`, `category`, `difficulty`, `evaluation_type`, `rubric_keywords`, and `required_symbols`.
+
+Supported `evaluation_type` values:
+
+- `exact_match`
+- `contains`
+- `rubric` (70% of listed keywords passes)
+- `python_static` (syntax parsing and required-symbol presence; no execution)
+
+Example Python-static case:
 
 ```json
-[
-  {
-    "id": "logic-01",
-    "category": "Reasoning",
-    "difficulty": "Medium",
-    "prompt": "Your test question",
-    "expected_answer": "The expected response",
-    "evaluation_type": "exact_match"
-  }
-]
+{
+  "id": "function-01",
+  "category": "Programming",
+  "difficulty": "Medium",
+  "prompt": "Write a function named greet.",
+  "expected_answer": "def greet(name):\\n    return f'Hello {name}'",
+  "evaluation_type": "python_static",
+  "required_symbols": ["greet"]
+}
 ```
 
-CSV supports the same columns. Required fields are `prompt` and `expected_answer`. Optional fields are `id`, `category`, `difficulty`, `evaluation_type`, and `rubric_keywords`. For rubric keywords, separate values with `|` in CSV. Supported evaluation types: `exact_match`, `contains`, and `rubric`.
+CSV supports the same fields. Separate multiple `rubric_keywords` or `required_symbols` with `|`.
 
 ## Run tests
 
 ```bash
-python -m pytest
+python -m pytest -q
 ```
 
 ## Project structure
@@ -92,10 +91,11 @@ python -m pytest
 ```text
 ai-model-evaluation-platform/
 ├── app/
-│   ├── dashboard.py       # Streamlit user interface
-│   └── evaluator.py       # Model adapters, dataset loader, scoring, storage
+│   ├── dashboard.py
+│   └── evaluator.py
 ├── data/
-│   └── starter_dataset.json
+│   ├── starter_dataset.json
+│   └── runs.json
 ├── tests/
 │   └── test_evaluator.py
 ├── .env.example
@@ -104,14 +104,25 @@ ai-model-evaluation-platform/
 └── requirements.txt
 ```
 
-## Current limitations / future improvements
+## Known limitations / next improvements
 
-- Add provider-specific adapters and retry/backoff policies.
-- Add semantic evaluation using a separate judge model, with human review for borderline cases.
-- Add safer isolated execution for programming-task unit tests; this starter intentionally does not execute arbitrary submitted code.
-- Add user accounts, a database, and deployment authentication before hosting publicly.
-- Add confidence intervals and repeated trials to make comparisons more statistically meaningful.
+- API adapter currently targets OpenAI-compatible chat-completions APIs; provider-specific authentication and response formats may differ.
+- Static code validation is not a substitute for isolated unit-test execution.
+- Semantic judging, repeated trials, confidence intervals, and provider-specific retry/backoff remain future work.
+- Before public deployment, add authentication, access controls, and managed secret storage.
 
 ## Skills demonstrated
 
-Python, API integration, data ingestion, automated testing, evaluation metrics, data analysis, Streamlit dashboards, error handling, and software documentation.
+Python, AST parsing, API integration, data ingestion, automated testing, evaluation metrics, pandas, Streamlit, error handling, version tracking, and technical documentation.
+
+## Connecting real AI models
+
+The dashboard supports up to three live models through APIs that implement the OpenAI-compatible `POST /chat/completions` interface. This includes OpenAI and compatible hosted or local endpoints. For each connection, enter a display name, provider model ID, documented API base URL, and API key (leave the key empty only if your local server accepts unauthenticated requests; the current UI requires a key for enabled connections). Enable the connection and run a benchmark.
+
+- OpenAI base URL: `https://api.openai.com/v1`
+- The dashboard appends `/chat/completions` automatically; you may also paste the full endpoint.
+- The API key is entered into a password field and is not written to `runs.json`. Do not put keys in source files, datasets, screenshots, chat messages, or GitHub.
+- API requests may incur separate provider charges. Check the provider's current pricing and usage controls with a parent/guardian before using a paid API. A ChatGPT subscription does not automatically include API usage.
+- Live model access requires a valid provider credential and available account access. The project cannot test a live provider until those are configured.
+
+For the first live test, use one short dataset and one model to keep usage small. Compare multiple models only after the first connection succeeds.
