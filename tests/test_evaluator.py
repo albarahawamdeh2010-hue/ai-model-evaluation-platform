@@ -160,3 +160,11 @@ def test_run_evaluation_records_evaluation_type_and_model_id():
     assert result["evaluation_type"] == "exact_match"
     assert result["model_id"] == "Demo-Accurate"
     assert result["passed"] is True
+
+
+def test_published_huggingface_benchmark_loads_as_12_valid_cases():
+    benchmark_path = Path(__file__).resolve().parents[1] / "data" / "huggingface_benchmark.json"
+    cases = load_dataset(make_upload(benchmark_path.read_bytes()))
+    assert len(cases) == 12
+    assert len({case.id for case in cases}) == 12
+    assert {case.category for case in cases} >= {"Mathematics", "Science", "Programming", "Reasoning", "Writing"}
