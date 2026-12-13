@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import json
 import sys
 
 import pandas as pd
@@ -109,7 +110,7 @@ if runs:
     if df.empty or summaries.empty:
         st.info("No results match these filters.")
     else:
-        summaries = summaries.sort_values(["Accuracy (%)", "Failure rate (%)"], ascending=[False, True])
+        summaries = summaries.sort_values(["Pass rate (%)", "Mean score (%)", "Failure rate (%)"], ascending=[False, False, True])
         a, b, c, d = st.columns(4)
         a.metric("Evaluations", len(df))
         b.metric("Models", df["model"].nunique())
@@ -119,8 +120,8 @@ if runs:
         st.dataframe(summaries, use_container_width=True, hide_index=True)
         chart_left, chart_right = st.columns(2)
         with chart_left:
-            st.subheader("Accuracy by model and version")
-            st.bar_chart(summaries.set_index(["Model", "Version"])[["Accuracy (%)"]])
+            st.subheader("Pass rate by model and version")
+            st.bar_chart(summaries.set_index(["Model", "Version"])[["Pass rate (%)"]])
         with chart_right:
             st.subheader("Average latency (ms)")
             st.bar_chart(summaries.set_index(["Model", "Version"])[["Avg latency (ms)"]])
@@ -130,13 +131,23 @@ if runs:
         st.bar_chart(category.pivot(index="category", columns="model", values="Accuracy (%)").fillna(0))
         st.subheader("Dataset-version comparison")
         version_summary = df.groupby(["dataset", "dataset_version", "model", "model_version"], as_index=False).agg(
-            accuracy=("score", "mean"), avg_latency_ms=("latency_ms", "mean"), tests=("score", "size"))
-        version_summary["Accuracy (%)"] = (version_summary["accuracy"] * 100).round(1)
-        st.dataframe(version_summary[["dataset", "dataset_version", "model", "model_version", "Accuracy (%)", "avg_latency_ms", "tests"]], use_container_width=True, hide_index=True)
+            mean_score=("score", "mean"), pass_rate=("passed", "mean"), avg_latency_ms=("latency_ms", "mean"), tests=("score", "size"))
+        version_summary["Mean score (%)"] = (version_summary["mean_score"] * 100).round(1)
+        version_summary["Pass rate (%)"] = (version_summary["pass_rate"] * 100).round(1)
+        st.dataframe(version_summary[["dataset", "dataset_version", "model", "model_version", "Mean score (%)", "Pass rate (%)", "avg_latency_ms", "tests"]], use_container_width=True, hide_index=True)
         st.subheader("Individual responses")
         visible = [c for c in ["timestamp", "run_id", "model", "model_version", "case_id", "category", "evaluation_note", "answer", "passed", "score", "latency_ms", "error"] if c in df.columns]
         st.dataframe(df[visible].sort_values("timestamp", ascending=False), use_container_width=True, hide_index=True)
-        st.download_button("Download filtered results as CSV", df.to_csv(index=False).encode("utf-8"), "evaluation_results.csv", "text/csv")
+        download_csv, download_json = st.columns(2)
+        download_csv.download_button("Download filtered results as CSV", df.to_csv(index=False).encode("utf-8"), "evaluation_results.csv", "text/csv")
+        report = {
+            "report_version": "1.0",
+            "filters": {"dataset": selected_dataset, "dataset_version": selected_version, "run_id": selected_run},
+            "summary": summaries.to_dict("records"),
+            "results": df.to_dict("records"),
+            "interpretation": "Mean score includes partial scores. Pass rate counts only cases meeting the evaluator's pass threshold. Demo models are deterministic fixtures, not real model measurements."
+        }
+        download_json.download_button("Download reproducible report (JSON)", json.dumps(report, indent=2, default=str).encode("utf-8"), "benchmark_report.json", "application/json")
 else:
     st.info("No runs yet. Click **Run evaluation** to generate your first benchmark.")
 
