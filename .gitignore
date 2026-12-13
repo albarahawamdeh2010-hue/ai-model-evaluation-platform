@@ -1,7 +1,17 @@
+# Python environments and generated files
 .venv/
 venv/
 __pycache__/
 .pytest_cache/
-.env
-.DS_Store
 *.py[cod]
+
+# Local secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Local runtime data and editor/OS files
+.DS_Store
+.vscode/
+.idea/
