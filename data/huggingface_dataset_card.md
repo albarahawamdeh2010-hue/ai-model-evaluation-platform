@@ -22,10 +22,27 @@ The initial release contains 12 hand-authored evaluation cases. Each record incl
 
 ## Evaluation methods
 
+The companion app applies these checks as follows:
+
+
 - `exact_match`: compare the normalized response with the expected answer.
 - `contains`: check whether the response contains the expected answer text.
-- `rubric`: check for the configured rubric keywords using the evaluator's documented threshold.
+- `rubric`: score the fraction of configured keywords found in the response; a case passes at 70% or higher.
 - `python_static`: parse Python syntax and check for required symbols. This does not execute code or establish functional correctness.
+
+## Loading the dataset
+
+The file `benchmark.json` is a JSON array. It can be downloaded from this repository or loaded with Python:
+
+```python
+import json
+from pathlib import Path
+
+with Path("benchmark.json").open(encoding="utf-8") as file:
+    benchmark = json.load(file)
+
+print(f"Loaded {len(benchmark)} benchmark cases")
+```
 
 ## Intended use
 
@@ -42,6 +59,7 @@ Use this dataset for demonstrations, experimentation, and testing evaluation pip
 ## Files
 
 - `benchmark.json`: JSON array compatible with the companion evaluation application.
+- GitHub source: [data/huggingface_benchmark.json](https://github.com/albarahawamdeh2010-hue/ai-model-evaluation-platform/blob/main/data/huggingface_benchmark.json).
 
 ## Citation and license
 
