@@ -119,12 +119,18 @@ if runs:
         st.subheader("Model leaderboard")
         st.dataframe(summaries, use_container_width=True, hide_index=True)
         chart_left, chart_right = st.columns(2)
+        # Use a single, explicit categorical index. A MultiIndex can trigger
+        # Streamlit's internal "--index--streamlit-generated" KeyError.
+        chart_data = summaries.copy()
+        chart_data["Model / version"] = (
+            chart_data["Model"].astype(str) + " (" + chart_data["Version"].astype(str) + ")"
+        )
         with chart_left:
             st.subheader("Pass rate by model and version")
-            st.bar_chart(summaries.set_index(["Model", "Version"])[["Pass rate (%)"]])
+            st.bar_chart(chart_data.set_index("Model / version")[["Pass rate (%)"]])
         with chart_right:
             st.subheader("Average latency (ms)")
-            st.bar_chart(summaries.set_index(["Model", "Version"])[["Avg latency (ms)"]])
+            st.bar_chart(chart_data.set_index("Model / version")[["Avg latency (ms)"]])
         st.subheader("Performance by category")
         category = df.groupby(["category", "model"], as_index=False).agg(accuracy=("score", "mean"))
         category["Mean score (%)"] = (category["accuracy"] * 100).round(1)
