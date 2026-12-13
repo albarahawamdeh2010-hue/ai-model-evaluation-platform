@@ -129,6 +129,6 @@ For the first live test, use one short dataset and one model to keep usage small
 
 ## Public benchmark dataset
 
-A separately documented 12-case starter benchmark is maintained in `data/huggingface_benchmark.json`. Its dataset card is available at `data/huggingface_dataset_card.md`. The JSON file uses the same fields and evaluation types supported by this application, so it can be imported directly into the dashboard.
+A separately documented 12-case starter benchmark is published on [Hugging Face](https://huggingface.co/datasets/AlbaraH/ai-model-evaluation-benchmark). The source JSON is maintained in `data/huggingface_benchmark.json`, and its dataset card is available at `data/huggingface_dataset_card.md`. The JSON file uses the same fields and evaluation types supported by this application, so it can be imported directly into the dashboard.
 
 The benchmark is intended as a transparent portfolio demonstration, not a validated measure of general model capability. See the dataset card for scope and limitations.
