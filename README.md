@@ -5,11 +5,12 @@ A local portfolio project for running repeatable benchmark datasets against mult
 ## Features
 
 - Compare deterministic demo models and an OpenAI-compatible chat-completions endpoint.
-- Evaluate answers with exact-match, contains, and keyword-rubric scoring.
+- Evaluate answers with exact-match, contains, keyword-rubric, and static Python checks.
+- Report mean score separately from pass rate so partial rubric scores are not mistaken for passed tests.
 - Perform **Python static validation**: parse source syntax and check required function, class, or variable names without executing submitted code.
-- Track dataset versions, model IDs/versions, individual benchmark run IDs, and response-level results.
+- Track dataset versions, model IDs/versions, evaluation types, individual benchmark run IDs, and response-level results.
 - Explore model leaderboards, category performance, latency, failure rate, and dataset-version comparisons.
-- Filter results by dataset, dataset version, and individual benchmark run; export filtered results to CSV.
+- Filter results by dataset, dataset version, and individual benchmark run; export filtered results to CSV or a structured JSON benchmark report.
 - Import JSON and CSV datasets.
 
 ## Safety and interpretation
@@ -83,8 +84,11 @@ CSV supports the same fields. Separate multiple `rubric_keywords` or `required_s
 ## Run tests
 
 ```bash
+python -m compileall -q app
 python -m pytest -q
 ```
+
+GitHub Actions runs the compile check and test suite on Python 3.10, 3.11, and 3.12 for pushes to `main` and pull requests.
 
 ## Project structure
 
