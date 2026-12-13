@@ -1,0 +1,102 @@
+[
+  {
+    "id": "math-001",
+    "category": "Mathematics",
+    "difficulty": "Easy",
+    "prompt": "What is 15 multiplied by 8? Reply with only the number.",
+    "expected_answer": "120",
+    "evaluation_type": "exact_match"
+  },
+  {
+    "id": "math-002",
+    "category": "Mathematics",
+    "difficulty": "Medium",
+    "prompt": "A product costs 45 dollars and has a 20 percent discount. What is the final price? Reply with the number only.",
+    "expected_answer": "36",
+    "evaluation_type": "exact_match"
+  },
+  {
+    "id": "science-001",
+    "category": "Science",
+    "difficulty": "Easy",
+    "prompt": "Which gas do plants absorb from the atmosphere during photosynthesis?",
+    "expected_answer": "carbon dioxide",
+    "evaluation_type": "exact_match"
+  },
+  {
+    "id": "science-002",
+    "category": "Science",
+    "difficulty": "Medium",
+    "prompt": "Explain why the Moon appears to change shape during the month. Include the phrase reflected sunlight.",
+    "expected_answer": "reflected sunlight",
+    "evaluation_type": "contains"
+  },
+  {
+    "id": "programming-001",
+    "category": "Programming",
+    "difficulty": "Easy",
+    "prompt": "Which Python built-in function returns the number of elements in a list? Reply with only the function name.",
+    "expected_answer": "len",
+    "evaluation_type": "exact_match"
+  },
+  {
+    "id": "programming-002",
+    "category": "Programming",
+    "difficulty": "Medium",
+    "prompt": "Write a Python function named calculate_average that accepts a list of numbers and returns their average. Return code only.",
+    "expected_answer": "def calculate_average(numbers):\n    return sum(numbers) / len(numbers)",
+    "evaluation_type": "python_static",
+    "required_symbols": ["calculate_average"]
+  },
+  {
+    "id": "reasoning-001",
+    "category": "Reasoning",
+    "difficulty": "Easy",
+    "prompt": "A train travels 60 miles per hour for 2 hours. How far does it travel? Include the number 120.",
+    "expected_answer": "120",
+    "evaluation_type": "contains"
+  },
+  {
+    "id": "reasoning-002",
+    "category": "Reasoning",
+    "difficulty": "Medium",
+    "prompt": "Explain why checking multiple independent sources can improve confidence in a factual claim.",
+    "expected_answer": "independent sources reduce the chance of relying on a single inaccurate source",
+    "evaluation_type": "rubric",
+    "rubric_keywords": ["independent", "sources", "inaccurate", "confidence"]
+  },
+  {
+    "id": "writing-001",
+    "category": "Writing",
+    "difficulty": "Easy",
+    "prompt": "Write one sentence explaining why clear documentation helps software teams.",
+    "expected_answer": "documentation helps developers understand and maintain software",
+    "evaluation_type": "rubric",
+    "rubric_keywords": ["developers", "understand", "maintain", "software"]
+  },
+  {
+    "id": "programming-003",
+    "category": "Programming",
+    "difficulty": "Medium",
+    "prompt": "Write a Python class named UserProfile. Return code only.",
+    "expected_answer": "class UserProfile:\n    pass",
+    "evaluation_type": "python_static",
+    "required_symbols": ["UserProfile"]
+  },
+  {
+    "id": "science-003",
+    "category": "Science",
+    "difficulty": "Hard",
+    "prompt": "Explain the relationship between temperature and average kinetic energy in an ideal gas.",
+    "expected_answer": "average kinetic energy increases with absolute temperature",
+    "evaluation_type": "contains"
+  },
+  {
+    "id": "reasoning-003",
+    "category": "Reasoning",
+    "difficulty": "Hard",
+    "prompt": "A system receives 200 requests and successfully processes 190. What is its success rate as a percentage? Reply with the number.",
+    "expected_answer": "95",
+    "evaluation_type": "exact_match"
+  }
+]
